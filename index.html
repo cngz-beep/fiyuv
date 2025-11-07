@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF--8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Borsa İşlem Hesap Makinesi</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #f4f4f9;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            margin: 0;
+        }
+        .calculator {
+            background: #fff;
+            padding: 2rem;
+            border-radius: 8px;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+            width: 100%;
+            max-width: 400px;
+        }
+        h1 {
+            text-align: center;
+            color: #333;
+            margin-bottom: 1.5rem;
+        }
+        .input-group {
+            margin-bottom: 1rem;
+        }
+        .input-group label {
+            display: block;
+            margin-bottom: 0.5rem;
+            color: #555;
+        }
+        .input-group input {
+            width: 100%;
+            padding: 0.75rem;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            box-sizing: border-box;
+        }
+        button {
+            width: 100%;
+            padding: 0.75rem;
+            border: none;
+            background-color: #007bff;
+            color: white;
+            font-size: 1rem;
+            border-radius: 4px;
+            cursor: pointer;
+            transition: background-color 0.3s;
+        }
+        button:hover {
+            background-color: #0056b3;
+        }
+        .results-container {
+            margin-top: 2rem;
+            padding-top: 1rem;
+            border-top: 1px solid #eee;
+        }
+        .results-container h2 {
+            text-align: center;
+            color: #333;
+        }
+        .results-container p {
+            display: flex;
+            justify-content: space-between;
+            padding: 0.5rem 0;
+            border-bottom: 1px solid #f0f0f0;
+        }
+        .results-container p:last-child {
+            border-bottom: none;
+        }
+        .results-container span {
+            font-weight: bold;
+            color: #0056b3;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="calculator">
+        <h1>Borsa İşlem Hesap Makinesi</h1>
+
+        <div class="input-group">
+            <label for="buy-price">Alış Fiyatı (₺)</label>
+            <input type="number" id="buy-price" placeholder="Hisse başına alış fiyatı">
+        </div>
+
+        <div class="input-group">
+            <label for="sell-price">Satış Fiyatı (₺)</label>
+            <input type="number" id="sell-price" placeholder="Hisse başına satış fiyatı">
+        </div>
+
+        <div class="input-group">
+            <label for="shares">Hisse Adedi</label>
+            <input type="number" id="shares" placeholder="İşlem gören hisse sayısı">
+        </div>
+
+        <div class="input-group">
+            <label for="commission">Komisyon Oranı (%)</label>
+            <input type="number" id="commission" placeholder="Aracı kurum komisyonu">
+        </div>
+
+        <div class="input-group">
+            <label for="tax">Vergi Oranı (%)</label>
+            <input type="number" id="tax" placeholder="Uygulanan vergi oranı">
+        </div>
+
+        <button id="calculate-btn">Hesapla</button>
+
+        <div id="results" class="results-container">
+            <h2>Sonuçlar</h2>
+            <p><strong>Toplam Alış Maliyeti:</strong> <span id="total-buy-cost"></span></p>
+            <p><strong>Toplam Satış Geliri:</strong> <span id="total-sell-revenue"></span></p>
+            <p><strong>Brüt Kar/Zarar:</strong> <span id="gross-profit"></span></p>
+            <p><strong>Toplam Komisyon:</strong> <span id="total-commission"></span></p>
+            <p><strong>Vergi Tutarı:</strong> <span id="tax-amount"></span></p>
+            <p><strong>Net Kar/Zarar:</strong> <span id="net-profit"></span></p>
+        </div>
+    </div>
+
+    <script>
+        document.getElementById('calculate-btn').addEventListener('click', function() {
+            // Get input values
+            const buyPrice = parseFloat(document.getElementById('buy-price').value);
+            const sellPrice = parseFloat(document.getElementById('sell-price').value);
+            const shares = parseInt(document.getElementById('shares').value);
+            const commissionRate = parseFloat(document.getElementById('commission').value) / 100;
+            const taxRate = parseFloat(document.getElementById('tax').value) / 100;
+
+            // Validate inputs
+            if (isNaN(buyPrice) || isNaN(sellPrice) || isNaN(shares) || isNaN(commissionRate) || isNaN(taxRate)) {
+                alert('Lütfen tüm alanları geçerli sayılarla doldurun.');
+                return;
+            }
+
+            // Calculations
+            const totalBuyCostInitial = buyPrice * shares;
+            const buyCommission = totalBuyCostInitial * commissionRate;
+            const totalBuyCost = totalBuyCostInitial + buyCommission;
+
+            const totalSellRevenueInitial = sellPrice * shares;
+            const sellCommission = totalSellRevenueInitial * commissionRate;
+            const totalSellRevenue = totalSellRevenueInitial - sellCommission;
+
+            const grossProfit = totalSellRevenue - totalBuyCost;
+
+            const totalCommission = buyCommission + sellCommission;
+
+            const taxAmount = grossProfit > 0 ? grossProfit * taxRate : 0;
+
+            const netProfit = grossProfit - taxAmount;
+
+            // Display results
+            document.getElementById('total-buy-cost').textContent = `${totalBuyCost.toFixed(2)} ₺`;
+            document.getElementById('total-sell-revenue').textContent = `${totalSellRevenue.toFixed(2)} ₺`;
+            document.getElementById('gross-profit').textContent = `${grossProfit.toFixed(2)} ₺`;
+            document.getElementById('total-commission').textContent = `${totalCommission.toFixed(2)} ₺`;
+            document.getElementById('tax-amount').textContent = `${taxAmount.toFixed(2)} ₺`;
+            document.getElementById('net-profit').textContent = `${netProfit.toFixed(2)} ₺`;
+        });
+    </script>
+
+</body>
+</html>
